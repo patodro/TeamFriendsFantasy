@@ -150,6 +150,103 @@ function buildDraft(year) {
 	}
 }
 
+function buildDraftBoard(year) {
+	const board = document.getElementById("draft-board");
+	if (!board) return;
+
+	const request = new XMLHttpRequest();
+	request.open("GET", `${year}draft.json`, false);
+	request.send(null);
+	if (request.status >= 400) {
+		throw new Error(`Unable to load ${year} draft data (${request.status}).`);
+	}
+
+	const draft = JSON.parse(request.responseText);
+	if (!Array.isArray(draft.draft)) {
+		throw new Error(`Invalid ${year} draft data: expected a draft array.`);
+	}
+
+	const picks = draft.draft;
+	const managers = picks
+		.filter((pick) => pick.round === 1)
+		.sort((a, b) => a.pick - b.pick);
+	const managerCount = managers.length;
+	if (managerCount === 0) {
+		throw new Error(`Invalid ${year} draft data: round one has no picks.`);
+	}
+
+	const maxRound = Math.max(...picks.map((pick) => pick.round));
+	const thead = document.createElement("thead");
+	const headerRow = document.createElement("tr");
+	const roundHeader = document.createElement("th");
+	roundHeader.scope = "col";
+	roundHeader.textContent = "Round";
+	headerRow.appendChild(roundHeader);
+
+	managers.forEach((pick, index) => {
+		const header = document.createElement("th");
+		header.scope = "col";
+		header.textContent = `${index + 1} - ${pick.owner}`;
+		headerRow.appendChild(header);
+	});
+	thead.appendChild(headerRow);
+
+	const tbody = document.createElement("tbody");
+	const rows = new Map();
+	for (let round = 1; round <= maxRound; round++) {
+		const row = document.createElement("tr");
+		const heading = document.createElement("th");
+		heading.scope = "row";
+		heading.textContent = round;
+		row.appendChild(heading);
+		for (let slot = 0; slot < managerCount; slot++) {
+			const cell = document.createElement("td");
+			cell.className = "draft-board-pick";
+			row.appendChild(cell);
+		}
+		rows.set(round, row);
+		tbody.appendChild(row);
+	}
+
+	picks.forEach((pick) => {
+		const column = pick.round % 2 === 1
+			? pick.pick - 1
+			: managerCount - pick.pick;
+		const row = rows.get(pick.round);
+		if (!row || column < 0 || column >= managerCount) {
+			throw new Error(`Invalid draft slot: ${pick.round}.${pick.pick}.`);
+		}
+
+		const cell = row.cells[column + 1];
+		const card = document.createElement("div");
+		card.className = "draft-pick-card";
+		if (pick.player.keep !== 0) card.classList.add("is-keeper");
+
+		const pickNumber = document.createElement("span");
+		pickNumber.className = "draft-pick-number";
+		pickNumber.textContent = `${pick.round}.${pick.pick}`;
+		const playerName = document.createElement("strong");
+		playerName.className = "draft-pick-player";
+		playerName.textContent = pick.player.name;
+		if (pick.player.pos) playerName.classList.add(pick.player.pos);
+		const details = document.createElement("span");
+		details.className = "draft-pick-details";
+		details.textContent = [pick.player.team, pick.player.pos].filter(Boolean).join(" - ");
+
+		card.append(pickNumber, playerName, details);
+		if (pick.owner !== managers[column].owner) {
+			const owner = document.createElement("span");
+			owner.className = "draft-pick-owner";
+			owner.textContent = `Picked by ${pick.owner}`;
+			card.appendChild(owner);
+			card.classList.add("is-traded");
+		}
+		cell.appendChild(card);
+	});
+
+	board.replaceChildren(thead, tbody);
+}
+
 function buildWikiDraft(year) {
 	var pick;
 	var player;

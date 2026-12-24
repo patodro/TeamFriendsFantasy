@@ -1,3 +1,85 @@
+.draft-board-scroll {
+    margin-top: 1rem;
+    overflow-x: auto;
+}
+
+.draft-board {
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 1440px;
+    table-layout: fixed;
+    width: 100%;
+}
+
+.draft-board th,
+.draft-board td {
+    background-color: #151618;
+    border-bottom: 1px solid #3b3f44;
+    border-right: 1px solid #3b3f44;
+    padding: 0.35rem;
+    text-align: left;
+    vertical-align: top;
+}
+
+.draft-board thead th {
+    background-color: #212326;
+    color: #ffffff;
+    font-size: 0.85rem;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.draft-board th:first-child {
+    width: 4.5rem;
+}
+
+.draft-board thead th:first-child,
+.draft-board tbody th {
+    left: 0;
+    position: sticky;
+    z-index: 3;
+}
+
+.draft-board tbody th {
+    background-color: #212326;
+    color: #ffffff;
+}
+
+.draft-board-pick {
+    height: 5.5rem;
+    min-width: 7rem;
+}
+
+.draft-pick-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-height: 4.5rem;
+}
+
+.draft-pick-number,
+.draft-pick-details,
+.draft-pick-owner {
+    color: #a7abb1;
+    font-size: 0.72rem;
+}
+
+.draft-pick-player {
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.draft-pick-card.is-keeper {
+    background-color: #000;
+    color: #03ff00;
+}
+
+.draft-pick-card.is-traded {
+    border-left: 2px solid #d77;
+    padding-left: 0.25rem;
+}
+
 /* Table layout */
 .draft-table {
     width: 100%;
